@@ -1,5 +1,6 @@
 const libOratorServiceServerBase = require('orator-serviceserver-base');
 const libRestify = require('restify');
+const libUpgradeRefusal = require('./Orator-ServiceServer-Restify-UpgradeRefusal.js');
 
 const _DefaultRestifyConfiguration =
 {
@@ -25,8 +26,20 @@ class OratorServiceServerRestify extends libOratorServiceServerBase
 			(this.fable.settings.hasOwnProperty('RestifyConfiguration')) ? this.fable.settings.RestifyConfiguration :
 			{};
 
+		let tmpServerConfiguration = Object.assign({}, _DefaultRestifyConfiguration, tmpRestifyConfiguration);
+
 		/** @type {import('restify').Server} */
-		this.server = libRestify.createServer(Object.assign({}, _DefaultRestifyConfiguration, tmpRestifyConfiguration));
+		this.server = libRestify.createServer(tmpServerConfiguration);
+
+		// With handleUpgrades off (restify's default) restify forwards every upgrade request to its 'upgrade' event,
+		// where nothing answered it: the socket hung, and a client reset on it stopped the process. Refuse upgrades
+		// unless the consumer listens on 'upgrade' itself, on this server or on the http server under it (this.server.server,
+		// where a ws server in noServer mode usually listens). With handleUpgrades on, upgrades go through the router with
+		// restify's own upgrade response instead, and the consumer owns them. Restify tests the option for truthiness, so
+		// this does too: a "true" from a string config must not leave a refusal mounted on an event restify never emits.
+		// See Orator-ServiceServer-Restify-UpgradeRefusal.js.
+		/** @type {boolean} */
+		this.UpgradesRefused = tmpServerConfiguration.handleUpgrades ? false : libUpgradeRefusal.mount(this.server, this.log);
 	}
 
 	/*
@@ -234,3 +247,5 @@ class OratorServiceServerRestify extends libOratorServiceServerBase
 }
 
 module.exports = OratorServiceServerRestify;
+// The upgrade refusal, so a consumer can read its answer (REFUSAL) and linger limit (LINGER_MS) in its own tests.
+module.exports.UpgradeRefusal = libUpgradeRefusal;

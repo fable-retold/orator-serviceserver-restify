@@ -11,6 +11,8 @@ declare class OratorServiceServerRestify extends libOratorServiceServerBase<libR
     constructor(pFable?: any | Record<string, any>, pOptions?: Record<string, any> | string, pServiceHash?: string);
     /** @type {import('restify').Server} */
     server: import("restify").Server;
+    /** @type {boolean} */
+    UpgradesRefused: boolean;
     /**
      * Closes the service server.
      *
@@ -82,6 +84,10 @@ declare class OratorServiceServerRestify extends libOratorServiceServerBase<libR
      */
     doHead(pRoute: string, ...fRouteProcessingFunctions: import("restify").RequestHandlerType[]): any;
 }
+declare namespace OratorServiceServerRestify {
+    export { libUpgradeRefusal as UpgradeRefusal };
+}
 import libRestify = require("restify");
 import libOratorServiceServerBase = require("orator-serviceserver-base");
+import libUpgradeRefusal = require("./Orator-ServiceServer-Restify-UpgradeRefusal.js");
 //# sourceMappingURL=Orator-ServiceServer-Restify.d.ts.map
