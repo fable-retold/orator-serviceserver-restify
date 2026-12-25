@@ -45,6 +45,10 @@ const _Fable = new libFable({
 | `version` | string | - | API version string |
 | `handleUpgrades` | boolean | `false` | Route upgrade requests through the router; see Upgrade Requests below |
 
+## Body Parser Options
+
+`BodyParserConfiguration` holds options for every body parser the server makes, the ones of the `*WithBodyParser` routes included. It is looked up the same way as `RestifyConfiguration`: first in the service instantiation options, then in the Fable settings. See [Body Parsing](body-parsing.md) for the options.
+
 ## Upgrade Requests
 
 From 2.0.13 the service server refuses protocol upgrades (WebSocket, h2c) unless you ask for them. A request carrying `Connection: Upgrade` and an `Upgrade` header gets a `400 Bad Request` with `Connection: close`, and the socket is closed. The request never reaches a route handler. Each refusal is logged at info with the method, path and Upgrade value.

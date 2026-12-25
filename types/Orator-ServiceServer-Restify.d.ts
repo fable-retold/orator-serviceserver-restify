@@ -23,7 +23,7 @@ declare class OratorServiceServerRestify extends libOratorServiceServerBase<libR
     /**
      * Middleware function for parsing the request body.
      *
-     * @param {Record<string, any>} [pOptions] - The options for the body parser.
+     * @param {Record<string, any>} [pOptions] - The options for the body parser: restify's own, and maxUnpackedBodySize for gzip bodies.
      * @return {import('restify').RequestHandler[]} - The middleware function.
      */
     bodyParser(pOptions?: Record<string, any>): import("restify").RequestHandler[];
@@ -85,9 +85,11 @@ declare class OratorServiceServerRestify extends libOratorServiceServerBase<libR
     doHead(pRoute: string, ...fRouteProcessingFunctions: import("restify").RequestHandlerType[]): any;
 }
 declare namespace OratorServiceServerRestify {
-    export { libUpgradeRefusal as UpgradeRefusal };
+    export { libUpgradeRefusal as UpgradeRefusal, libGzipBodyReader as GzipBodyReader, libBodyParseGuard as BodyParseGuard };
 }
 import libRestify = require("restify");
 import libOratorServiceServerBase = require("orator-serviceserver-base");
 import libUpgradeRefusal = require("./Orator-ServiceServer-Restify-UpgradeRefusal.js");
+import libGzipBodyReader = require("./Orator-ServiceServer-Restify-GzipBodyReader.js");
+import libBodyParseGuard = require("./Orator-ServiceServer-Restify-BodyParseGuard.js");
 //# sourceMappingURL=Orator-ServiceServer-Restify.d.ts.map

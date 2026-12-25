@@ -1,6 +1,8 @@
 const libOratorServiceServerBase = require('orator-serviceserver-base');
 const libRestify = require('restify');
 const libUpgradeRefusal = require('./Orator-ServiceServer-Restify-UpgradeRefusal.js');
+const libGzipBodyReader = require('./Orator-ServiceServer-Restify-GzipBodyReader.js');
+const libBodyParseGuard = require('./Orator-ServiceServer-Restify-BodyParseGuard.js');
 
 const _DefaultRestifyConfiguration =
 {
@@ -121,14 +123,17 @@ class OratorServiceServerRestify extends libOratorServiceServerBase
 	/**
 	 * Middleware function for parsing the request body.
 	 *
-	 * @param {Record<string, any>} [pOptions] - The options for the body parser.
+	 * @param {Record<string, any>} [pOptions] - The options for the body parser: restify's own, and maxUnpackedBodySize for gzip bodies.
 	 * @return {import('restify').RequestHandler[]} - The middleware function.
 	 */
 	bodyParser(pOptions)
 	{
-		// Restify has a built-in bodyParser plugin that returns a standard
-		// f(Request, Response, Next) => {}; function.
-		return libRestify.plugins.bodyParser(Object.assign(
+		// Options for every body parser of this server, the ones the ...WithBodyParser routes make included.
+		let tmpBodyParserConfiguration = (this.options.hasOwnProperty('BodyParserConfiguration')) ? this.options.BodyParserConfiguration :
+			(this.fable.settings.hasOwnProperty('BodyParserConfiguration')) ? this.fable.settings.BodyParserConfiguration :
+			{};
+
+		let tmpOptions = Object.assign(
 			{
 				maxBodySize: 0,
 				mapParams: false,
@@ -152,7 +157,15 @@ class OratorServiceServerRestify extends libOratorServiceServerBase
 */
 				multiples: true,
 				hash: 'sha1'
-			}, pOptions));
+			}, tmpBodyParserConfiguration, pOptions);
+
+		// Restify has a built-in bodyParser plugin that returns two standard f(Request, Response, Next) => {}; functions:
+		// one reads the body and one parses it. Each of them could stop the process, the reader on a gzip body that is
+		// not gzip and the parser on a CSV header, so each gets a guard. See the files of the two for the reasons.
+		let tmpHandlers = libRestify.plugins.bodyParser(tmpOptions);
+		tmpHandlers[0] = libGzipBodyReader.guard(tmpHandlers[0], tmpOptions);
+		tmpHandlers[1] = libBodyParseGuard.guard(tmpHandlers[1]);
+		return tmpHandlers;
 	}
 
 	/*
@@ -249,3 +262,7 @@ class OratorServiceServerRestify extends libOratorServiceServerBase
 module.exports = OratorServiceServerRestify;
 // The upgrade refusal, so a consumer can read its answer (REFUSAL) and linger limit (LINGER_MS) in its own tests.
 module.exports.UpgradeRefusal = libUpgradeRefusal;
+// The gzip body reader, so a consumer can read the limit it has without a setting (MAX_UNPACKED_BODY_SIZE).
+module.exports.GzipBodyReader = libGzipBodyReader;
+// The guard around the parser itself, for the same purpose.
+module.exports.BodyParseGuard = libBodyParseGuard;

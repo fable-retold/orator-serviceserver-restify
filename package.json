@@ -1,6 +1,6 @@
 {
     "name": "orator-serviceserver-restify",
-    "version": "2.0.13",
+    "version": "2.0.14",
     "description": "Restify Service Server for Orator",
     "main": "source/Orator-ServiceServer-Restify.js",
     "scripts": {
@@ -47,7 +47,8 @@
     "homepage": "https://github.com/fable-retold/orator-serviceserver-restify#readme",
     "dependencies": {
         "orator-serviceserver-base": "^1.0.8",
-        "restify": "^11.1.0"
+        "restify": "^11.1.0",
+        "restify-errors": "^8.0.2"
     },
     "devDependencies": {
         "@eslint/js": "^9.39.1",
