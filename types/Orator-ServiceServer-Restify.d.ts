@@ -85,10 +85,11 @@ declare class OratorServiceServerRestify extends libOratorServiceServerBase<libR
     doHead(pRoute: string, ...fRouteProcessingFunctions: import("restify").RequestHandlerType[]): any;
 }
 declare namespace OratorServiceServerRestify {
-    export { libUpgradeRefusal as UpgradeRefusal, libGzipBodyReader as GzipBodyReader, libBodyParseGuard as BodyParseGuard };
+    export { libAddressGuard as AddressGuard, libUpgradeRefusal as UpgradeRefusal, libGzipBodyReader as GzipBodyReader, libBodyParseGuard as BodyParseGuard };
 }
 import libRestify = require("restify");
 import libOratorServiceServerBase = require("orator-serviceserver-base");
+import libAddressGuard = require("./Orator-ServiceServer-Restify-AddressGuard.js");
 import libUpgradeRefusal = require("./Orator-ServiceServer-Restify-UpgradeRefusal.js");
 import libGzipBodyReader = require("./Orator-ServiceServer-Restify-GzipBodyReader.js");
 import libBodyParseGuard = require("./Orator-ServiceServer-Restify-BodyParseGuard.js");

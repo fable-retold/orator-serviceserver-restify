@@ -586,6 +586,12 @@ if (typeof suite === 'function')
 				Expect(await fUnpack(tmpHarness.Port, '/unpacks-to-anything', _DefaultLimit + _MiB)).to.deep.equal([200, _DefaultLimit + _MiB]);
 			});
 
+			test('a body that was sent plain has no limit, although restify 12 stops at 2 MiB unless it is told otherwise', async function ()
+			{
+				let tmpAnswer = await fAsk(tmpHarness.Port, 'POST', '/echo', Buffer.alloc(5 * _MiB, 'a'), { 'Content-Type': 'text/plain', 'Content-Encoding': null });
+				Expect([tmpAnswer.Status, JSON.parse(tmpAnswer.Text)]).to.deep.equal([200, { Text: 5 * _MiB }]);
+			});
+
 			test('it does not touch a body that was sent plain', async function ()
 			{
 				let tmpAnswer = await fAsk(tmpHarness.Port, 'POST', '/unpacks-to-1000', Buffer.alloc(5000, 'a'), { 'Content-Type': 'text/plain', 'Content-Encoding': null });

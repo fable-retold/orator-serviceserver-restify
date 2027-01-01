@@ -57,6 +57,8 @@ _Fable.Orator.startService();
 npm install orator-serviceserver-restify
 ```
 
+From 2.1.0 npm takes Restify 12 with it on Node.js 22 or newer, and Restify 11 on an older one. An app that has `restify` in its own `package.json` keeps its version: with `"restify": "^11.1.0"` everything stays as it was. [What Restify 12 does differently](docs/configuration.md#restify-11-and-12) is a short list.
+
 ## Configuration
 
 Restify-specific configuration is passed through the `RestifyConfiguration` setting:

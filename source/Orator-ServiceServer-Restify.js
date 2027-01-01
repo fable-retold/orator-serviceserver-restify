@@ -1,5 +1,6 @@
 const libOratorServiceServerBase = require('orator-serviceserver-base');
 const libRestify = require('restify');
+const libAddressGuard = require('./Orator-ServiceServer-Restify-AddressGuard.js');
 const libUpgradeRefusal = require('./Orator-ServiceServer-Restify-UpgradeRefusal.js');
 const libGzipBodyReader = require('./Orator-ServiceServer-Restify-GzipBodyReader.js');
 const libBodyParseGuard = require('./Orator-ServiceServer-Restify-BodyParseGuard.js');
@@ -32,6 +33,10 @@ class OratorServiceServerRestify extends libOratorServiceServerBase
 
 		/** @type {import('restify').Server} */
 		this.server = libRestify.createServer(tmpServerConfiguration);
+
+		// Before any handler of the app, because one that asks for the path of a request restify cannot read would stop the
+		// process. See Orator-ServiceServer-Restify-AddressGuard.js.
+		libAddressGuard.mount(this.server, this.log);
 
 		// With handleUpgrades off (restify's default) restify forwards every upgrade request to its 'upgrade' event,
 		// where nothing answered it: the socket hung, and a client reset on it stopped the process. Refuse upgrades
@@ -260,6 +265,8 @@ class OratorServiceServerRestify extends libOratorServiceServerBase
 }
 
 module.exports = OratorServiceServerRestify;
+// The guard for addresses that cannot be read, so a consumer can read its answer (ANSWER) in its own tests.
+module.exports.AddressGuard = libAddressGuard;
 // The upgrade refusal, so a consumer can read its answer (REFUSAL) and linger limit (LINGER_MS) in its own tests.
 module.exports.UpgradeRefusal = libUpgradeRefusal;
 // The gzip body reader, so a consumer can read the limit it has without a setting (MAX_UNPACKED_BODY_SIZE).

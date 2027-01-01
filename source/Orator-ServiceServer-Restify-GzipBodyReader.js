@@ -8,6 +8,9 @@
 * Listening for the error would not have been enough either: restify goes on when the stream ends, which a stream that
 * failed never does, so the request would have hung.
 *
+* Restify 12 answers such a body with a 400 itself. This reader stays for the limit described below: without a
+* maxBodySize, which is the default here, restify unpacks as much as comes.
+*
 * So the service server puts this reader in front of restify's. It takes the requests whose body restify would unpack
 * and passes every other one on untouched. It collects the body as it was sent and unpacks it once all of it is there,
 * in one call that comes back once, with the data or with an error.
